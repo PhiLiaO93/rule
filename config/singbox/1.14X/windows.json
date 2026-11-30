@@ -248,7 +248,7 @@
             "tag": "ts-ep",
             "state_directory": "tailscale",
             "auth_key": "",
-            "hostname": "windows-singbox",
+            "hostname": "",
             "accept_routes": true
         }
     ],

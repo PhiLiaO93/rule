@@ -247,7 +247,7 @@
             "tag": "ts-ep",
             "state_directory": "tailscale",
             "auth_key": "",
-            "hostname": "mobile-singbox",
+            "hostname": "",
             "accept_routes": true
         }
     ],
