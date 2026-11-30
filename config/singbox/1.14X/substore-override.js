@@ -143,12 +143,50 @@ function applyOverrides(content, args) {
     return JSON.stringify(config, null, 4);
 }
 
-// 兼容 Sub-Store 文件脚本操作（顶层 $content 模式）
-if (typeof $content === "string" && $content.trim()) {
-    $content = applyOverrides($content, typeof $arguments !== "undefined" ? $arguments : {});
+function mergeArgs(scriptArgs, urlOptions) {
+    const merged = {};
+    if (scriptArgs && typeof scriptArgs === "object") {
+        for (const key of Object.keys(scriptArgs)) {
+            merged[key] = scriptArgs[key];
+        }
+    }
+    if (urlOptions && typeof urlOptions === "object") {
+        for (const key of Object.keys(urlOptions)) {
+            if (key.startsWith("_")) continue;
+            const val = urlOptions[key];
+            if (val !== undefined && val !== null && val !== "") {
+                merged[key] = val;
+            }
+        }
+    }
+    return merged;
 }
 
-// 兼容 operator(content) 调用模式（幂等）
-function operator(content) {
-    return applyOverrides(content, typeof $arguments !== "undefined" ? $arguments : {});
+// Sub-Store Script Operator 入口：
+// 对「文件」执行时，Sub-Store 传入的是 { $content, $files, $options, $file } 对象，
+// 需要读取 $content（为空时回退 $files[0]），写回 input.$content 并返回 input。
+function operator(input) {
+    const args = mergeArgs(
+        typeof $arguments !== "undefined" ? $arguments : undefined,
+        typeof $options !== "undefined" ? $options : undefined
+    );
+
+    if (input && typeof input === "object" && ("$content" in input || "$files" in input)) {
+        const raw =
+            typeof input.$content === "string" && input.$content.trim()
+                ? input.$content
+                : Array.isArray(input.$files) && typeof input.$files[0] === "string"
+                ? input.$files[0]
+                : "";
+        if (raw) {
+            input.$content = applyOverrides(raw, args);
+        }
+        return input;
+    }
+
+    if (typeof input === "string") {
+        return applyOverrides(input, args);
+    }
+
+    return input;
 }
