@@ -43,6 +43,7 @@
         "rules": [
             { "query_type": ["HTTPS", "SVCB"], "action": "reject" },
             { "preferred_by": ["ts-dns"], "server": "ts-dns" },
+            { "domain_suffix": "220116.xyz", "server": "dnspod" },
             { "clash_mode": "Direct", "server": "dnspod" },
             { "clash_mode": "Global", "server": "fakeip" },
             {

@@ -5,7 +5,9 @@
  *
  * 支持的参数（可在 Sub-Store 脚本操作的「参数」表填写，或在脚本链接后用 #key=value&... 传入）：
  * - advertise_routes    : Tailscale 广播子网，多个 CIDR 用逗号分隔，如 192.168.1.0/24 或 192.168.1.0/24,10.0.0.0/24
- * - cn_dns              : 替换国内 DNS 引用为指定 tag（如 local / ali），严格不修改 dns.servers
+ * - udp_dns             : 新增一个 UDP DNS 服务器（留空不添加），填 IP 或 IP:端口，如 192.168.1.1 或 192.168.1.1:5353
+ * - udp_dns_tag         : 配合 udp_dns 使用，指定新增 UDP DNS 的 tag，默认 upstream
+ * - cn_dns              : 替换国内 DNS 引用为指定 tag（如 upstream / ali），不修改原有 dns.servers
  * - from_dns            : 配合 cn_dns 使用，指定被替换的原 DNS tag，默认 dnspod
  * - hostname            : 覆盖 Tailscale endpoint 的 hostname（默认留空自动使用设备系统主机名）
  * - auth_key            : 填入 Tailscale endpoint 的 auth_key（避免将密钥写入公开仓库）
@@ -61,12 +63,49 @@ function replaceDomainResolver(obj, field, fromTag, toTag) {
     }
 }
 
+function parseUdpDnsServer(raw, tag) {
+    let host = raw.trim();
+    let port = null;
+
+    // 兼容 [IPv6]:port
+    const bracketMatch = host.match(/^\[([^\]]+)\]:(\d+)$/);
+    if (bracketMatch) {
+        host = bracketMatch[1];
+        port = Number(bracketMatch[2]);
+    } else if (/^\[[^\]]+\]$/.test(host)) {
+        host = host.slice(1, -1);
+    } else {
+        // 仅当只有一个冒号时视为 IPv4/域名:port，避免误拆纯 IPv6
+        const firstColon = host.indexOf(":");
+        const lastColon = host.lastIndexOf(":");
+        if (firstColon > 0 && firstColon === lastColon) {
+            const portPart = host.slice(lastColon + 1);
+            if (/^\d+$/.test(portPart)) {
+                host = host.slice(0, lastColon);
+                port = Number(portPart);
+            }
+        }
+    }
+
+    const entry = {
+        tag,
+        type: "udp",
+        server: host,
+    };
+    if (port !== null && port > 0 && port <= 65535 && port !== 53) {
+        entry.server_port = port;
+    }
+    return entry;
+}
+
 function applyOverrides(content, args) {
     if (typeof content !== "string" || !content.trim()) {
         return content;
     }
 
     const advertiseRoutesRaw = getStringArg(args, "advertise_routes");
+    const udpDnsRaw = getStringArg(args, "udp_dns");
+    const udpDnsTag = getStringArg(args, "udp_dns_tag") || "upstream";
     const cnDns = getStringArg(args, "cn_dns");
     const fromDns = getStringArg(args, "from_dns") || "dnspod";
     const hostname = getStringArg(args, "hostname");
@@ -78,10 +117,11 @@ function applyOverrides(content, args) {
         Boolean(hostname) ||
         Boolean(authKey) ||
         advertiseExitNode !== null;
+    const hasUdpDns = Boolean(udpDnsRaw);
     const hasDnsChange = Boolean(cnDns) && cnDns !== fromDns;
 
     // 没有任何有效参数时直接原样返回
-    if (!hasTailscaleChanges && !hasDnsChange) {
+    if (!hasTailscaleChanges && !hasUdpDns && !hasDnsChange) {
         return content;
     }
 
@@ -117,7 +157,18 @@ function applyOverrides(content, args) {
         }
     }
 
-    // 2. 替换国内 DNS 引用 tag（仅改引用，严格不动 dns.servers）
+    // 2. 按需新增 UDP DNS 服务器（留空则不添加）
+    if (hasUdpDns && config.dns && Array.isArray(config.dns.servers)) {
+        const udpEntry = parseUdpDnsServer(udpDnsRaw, udpDnsTag);
+        const existingIdx = config.dns.servers.findIndex((s) => s && s.tag === udpDnsTag);
+        if (existingIdx >= 0) {
+            config.dns.servers[existingIdx] = udpEntry;
+        } else {
+            config.dns.servers.push(udpEntry);
+        }
+    }
+
+    // 3. 替换国内 DNS 引用 tag（仅改引用，不动原有 dns.servers）
     if (hasDnsChange) {
         if (config.dns && typeof config.dns === "object") {
             replaceDnsRules(config.dns.rules, fromDns, cnDns);
