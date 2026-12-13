@@ -1,0 +1,50 @@
+{
+  "version": 3,
+  "rules": [
+    {
+      "domain_suffix": [
+        "missav.ws",
+        "missav.ai",
+        "missav.live",
+        "missav.com",
+        "missav.uno",
+        "missav.vip",
+        "missav123.com",
+        "surrit.com",
+        "fourhoi.com",
+        "hanime1.me",
+        "hanimeone.me",
+        "hanime1.com",
+        "hanimeone.com",
+        "hembed.com",
+        "javchu.com",
+        "tutu1.space",
+        "cdn2020.com",
+        "jkforum.net",
+        "jkf.net",
+        "jkface.net",
+        "jr24h.com",
+        "jvid.com",
+        "hare200.com",
+        "ap-ea.asia",
+        "javdb.com",
+        "jdbstatic.com",
+        "jdbimgs.com",
+        "jav.app",
+        "e-hentai.org",
+        "exhentai.org",
+        "ehgt.org",
+        "hath.network",
+        "hentaiathome.net",
+        "ehtracker.org",
+        "ehwiki.org",
+        "hentaiverse.org"
+      ]
+    },
+    {
+      "domain_regex": [
+        "(^|\\.)javdb\\d+\\.com$"
+      ]
+    }
+  ]
+}

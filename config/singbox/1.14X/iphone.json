@@ -90,72 +90,77 @@
         {
             "tag": "Default",
             "type": "selector",
-            "outbounds": ["JP", "HK", "US", "Selector", "Auto"]
+            "outbounds": ["JP", "SG", "HK", "US", "Selector", "Auto"]
         },
         {
             "tag": "AI",
             "type": "selector",
-            "outbounds": ["JP", "HK", "US", "Selector", "Auto"]
+            "outbounds": ["JP", "SG", "HK", "US", "Selector", "Auto"]
         },
         {
             "tag": "YouTube",
             "type": "selector",
-            "outbounds": ["JP", "HK", "US", "Selector", "Auto"]
+            "outbounds": ["JP", "SG", "HK", "US", "Selector", "Auto"]
         },
         {
             "tag": "Google",
             "type": "selector",
-            "outbounds": ["JP", "HK", "US", "Selector", "Auto"]
+            "outbounds": ["JP", "SG", "HK", "US", "Selector", "Auto"]
         },
         {
             "tag": "Github",
             "type": "selector",
-            "outbounds": ["JP", "HK", "US", "Selector", "Auto"]
+            "outbounds": ["JP", "SG", "HK", "US", "Selector", "Auto"]
         },
         {
             "tag": "Telegram",
             "type": "selector",
-            "outbounds": ["JP", "HK", "US", "Selector", "Auto"]
+            "outbounds": ["JP", "SG", "HK", "US", "Selector", "Auto"]
         },
         {
             "tag": "TikTok",
             "type": "selector",
-            "outbounds": ["JP", "HK", "US", "Selector", "Auto"]
+            "outbounds": ["JP", "SG", "HK", "US", "Selector", "Auto"]
         },
         {
             "tag": "Netflix",
             "type": "selector",
-            "outbounds": ["JP", "HK", "US", "Selector", "Auto"]
+            "outbounds": ["JP", "SG", "HK", "US", "Selector", "Auto"]
         },
         {
             "tag": "Wallet",
             "type": "selector",
-            "outbounds": ["JP", "HK", "US", "Selector", "Auto"]
+            "outbounds": ["JP", "SG", "HK", "US", "Selector", "Auto"]
         },
         {
             "tag": "Steam",
             "type": "selector",
-            "outbounds": ["JP", "HK", "US", "Selector", "Auto"]
+            "outbounds": ["JP", "SG", "HK", "US", "Selector", "Auto"]
         },
         {
             "tag": "Microsoft",
             "type": "selector",
-            "outbounds": ["JP", "HK", "US", "Selector", "Auto", "Direct"]
+            "outbounds": ["JP", "SG", "HK", "US", "Selector", "Auto", "Direct"]
         },
         {
             "tag": "OneDrive",
             "type": "selector",
-            "outbounds": ["JP", "HK", "US", "Selector", "Auto", "Direct"]
+            "outbounds": ["JP", "SG", "HK", "US", "Selector", "Auto", "Direct"]
         },
         {
             "tag": "Apple",
             "type": "selector",
-            "outbounds": ["JP", "HK", "US", "Selector", "Auto", "Direct"]
+            "outbounds": ["JP", "SG", "HK", "US", "Selector", "Auto", "Direct"]
         },
         {
             "tag": "VPS",
             "type": "selector",
-            "outbounds": ["Auto", "JP", "HK", "US", "Selector", "Direct"]
+            "outbounds": ["Auto", "JP", "SG", "HK", "US", "Selector", "Direct"]
+        },
+        {
+            "tag": "NSFW",
+            "type": "selector",
+            "outbounds": ["JP", "SG", "HK", "US", "Selector", "Auto", "Direct"]
         },
         {
             "tag": "Nomatch",
@@ -163,6 +168,7 @@
             "outbounds": [
                 "Default",
                 "JP",
+                "SG",
                 "HK",
                 "US",
                 "Selector",
@@ -171,6 +177,7 @@
             ]
         },
         { "tag": "JP", "type": "selector", "outbounds": ["Auto-JP"] },
+        { "tag": "SG", "type": "selector", "outbounds": ["Auto-SG"] },
         { "tag": "HK", "type": "selector", "outbounds": ["Auto-HK"] },
         { "tag": "US", "type": "selector", "outbounds": ["Auto-US"] },
         { "tag": "Selector", "type": "selector", "outbounds": [] },
@@ -184,6 +191,14 @@
         },
         {
             "tag": "Auto-JP",
+            "type": "urltest",
+            "outbounds": [],
+            "url": "https://clients1.google.com/generate_204",
+            "interval": "30m",
+            "tolerance": 100
+        },
+        {
+            "tag": "Auto-SG",
             "type": "urltest",
             "outbounds": [],
             "url": "https://clients1.google.com/generate_204",
@@ -230,8 +245,10 @@
                 "Microsoft",
                 "OneDrive",
                 "Apple",
+                "NSFW",
                 "Nomatch",
                 "JP",
+                "SG",
                 "HK",
                 "US",
                 "Selector",
@@ -316,6 +333,7 @@
             },
             { "rule_set": "geosite-steam@cn", "outbound": "Direct" },
             { "rule_set": "geosite-steam", "outbound": "Steam" },
+            { "rule_set": "nsfw", "outbound": "NSFW" },
             { "rule_set": "geosite-cn", "outbound": "Direct" },
             { "rule_set": "geosite-geolocation-!cn", "outbound": "Default" },
             { "inbound": "mixed-in", "action": "resolve" },
@@ -328,7 +346,11 @@
                     "140.245.53.64/24",
                     "2603:c02b:303:f1f0:23b2:fd49:86:292e/128",
                     "81.168.83.160/32",
-                    "146.103.24.144/32"
+                    "146.103.24.144/32",
+                    "94.118.188.8/32",
+                    "2a0a:d687:f007::249/128",
+                    "178.219.5.103/32",
+                    "2a0a:d687:f001::23e/128"
                 ],
                 "outbound": "VPS"
             },
@@ -344,6 +366,12 @@
                 "type": "remote",
                 "format": "source",
                 "url": "https://ghp.lycoris.host/https://raw.githubusercontent.com/qichiyuhub/rule/refs/heads/main/rules/{tag}.json"
+            },
+            {
+                "tag": "nsfw",
+                "type": "remote",
+                "format": "source",
+                "url": "https://ghp.lycoris.host/https://raw.githubusercontent.com/PhiLiaO93/rule/refs/heads/main/rules/nsfw.json"
             },
             {
                 "tag": [
